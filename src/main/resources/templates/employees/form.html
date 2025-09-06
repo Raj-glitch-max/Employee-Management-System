@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title th:text="${isEdit} ? 'Edit Employee - Employee Management System' : 'Add Employee - Employee Management System'">
+        Add Employee - Employee Management System
+    </title>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h2>
+                    <i class="fas fa-user-plus me-2" th:if="${!isEdit}"></i>
+                    <i class="fas fa-user-edit me-2" th:if="${isEdit}"></i>
+                    <span th:text="${isEdit} ? 'Edit Employee' : 'Add New Employee'">Add New Employee</span>
+                </h2>
+                <p class="text-muted" th:text="${isEdit} ? 'Update employee information' : 'Enter employee details to add them to the system'">
+                    Enter employee details to add them to the system
+                </p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="/employees" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to List
+                </a>
+            </div>
+        </div>
+
+        <!-- Employee Form -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/employees/save}" th:object="${employee}" method="post">
+                            <input type="hidden" th:field="*{id}" th:if="${isEdit}">
+                            <input type="hidden" name="isEdit" th:value="${isEdit}">
+                            
+                            <!-- Personal Information -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-user me-2"></i>Personal Information
+                                    </h5>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="firstName" class="form-label">First Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid' : ''" 
+                                           id="firstName" th:field="*{firstName}" placeholder="Enter first name">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('firstName')}" 
+                                         th:errors="*{firstName}">First name is required</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="lastName" class="form-label">Last Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid' : ''" 
+                                           id="lastName" th:field="*{lastName}" placeholder="Enter last name">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('lastName')}" 
+                                         th:errors="*{lastName}">Last name is required</div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" 
+                                           id="email" th:field="*{email}" placeholder="Enter email address">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" 
+                                         th:errors="*{email}">Please provide a valid email address</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''" 
+                                           id="phone" th:field="*{phone}" placeholder="Enter phone number">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" 
+                                         th:errors="*{phone}">Please provide a valid phone number</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Work Information -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="fas fa-briefcase me-2"></i>Work Information
+                                    </h5>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="department" class="form-label">Department <span class="text-danger">*</span></label>
+                                    <select class="form-select" th:classappend="${#fields.hasErrors('department')} ? 'is-invalid' : ''" 
+                                            id="department" th:field="*{department}">
+                                        <option value="">Select Department</option>
+                                        <option value="Engineering">Engineering</option>
+                                        <option value="HR">Human Resources</option>
+                                        <option value="Finance">Finance</option>
+                                        <option value="Marketing">Marketing</option>
+                                        <option value="Sales">Sales</option>
+                                        <option value="Operations">Operations</option>
+                                        <option value="IT">Information Technology</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('department')}" 
+                                         th:errors="*{department}">Department is required</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="position" class="form-label">Position <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:classappend="${#fields.hasErrors('position')} ? 'is-invalid' : ''" 
+                                           id="position" th:field="*{position}" placeholder="Enter job position">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('position')}" 
+                                         th:errors="*{position}">Position is required</div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="hireDate" class="form-label">Hire Date <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" th:classappend="${#fields.hasErrors('hireDate')} ? 'is-invalid' : ''" 
+                                           id="hireDate" th:field="*{hireDate}">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('hireDate')}" 
+                                         th:errors="*{hireDate}">Hire date is required</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="salary" class="form-label">Salary <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" th:classappend="${#fields.hasErrors('salary')} ? 'is-invalid' : ''" 
+                                               id="salary" th:field="*{salary}" placeholder="Enter salary" min="0" step="0.01">
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('salary')}" 
+                                             th:errors="*{salary}">Salary must be positive</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Status (only for edit) -->
+                            <div class="row mb-4" th:if="${isEdit}">
+                                <div class="col-md-6">
+                                    <label for="isActive" class="form-label">Status</label>
+                                    <select class="form-select" id="isActive" th:field="*{isActive}">
+                                        <option value="true">Active</option>
+                                        <option value="false">Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Error Messages -->
+                            <div th:if="${error}" class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                <span th:text="${error}">Error message</span>
+                            </div>
+                            
+                            <!-- Form Actions -->
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="/employees" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>
+                                    <span th:text="${isEdit} ? 'Update Employee' : 'Add Employee'">Add Employee</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

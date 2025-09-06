@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::content})}">
+<head>
+    <title>Employee List - Employee Management System</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h2>
+                    <i class="fas fa-users me-2"></i>Employee Directory
+                    <span class="badge bg-primary ms-2" th:text="${totalEmployees}">0</span>
+                </h2>
+                <p class="text-muted">Manage your organization's employees efficiently</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="/employees/add" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Add New Employee
+                </a>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <form th:action="@{/employees/search}" method="get" class="d-flex">
+                            <input type="text" name="searchTerm" class="form-control me-2" 
+                                   placeholder="Search by name..." th:value="${searchTerm}">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="btn-group" role="group">
+                            <a href="/employees" class="btn btn-outline-secondary">All</a>
+                            <a href="/employees/department/Engineering" class="btn btn-outline-secondary">Engineering</a>
+                            <a href="/employees/department/HR" class="btn btn-outline-secondary">HR</a>
+                            <a href="/employees/department/Finance" class="btn btn-outline-secondary">Finance</a>
+                            <a href="/employees/department/Marketing" class="btn btn-outline-secondary">Marketing</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee List -->
+        <div th:if="${employees != null and !employees.empty}">
+            <div class="row">
+                <div th:each="employee : ${employees}" class="col-lg-4 col-md-6 mb-4">
+                    <div class="card employee-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="card-title mb-1" th:text="${employee.fullName}">John Doe</h5>
+                                    <p class="card-text text-muted mb-0" th:text="${employee.position}">Software Engineer</p>
+                                </div>
+                                <span class="badge bg-success" th:if="${employee.isActive}">Active</span>
+                                <span class="badge bg-secondary" th:unless="${employee.isActive}">Inactive</span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <p class="mb-1">
+                                    <i class="fas fa-envelope me-2 text-muted"></i>
+                                    <span th:text="${employee.email}">john.doe@company.com</span>
+                                </p>
+                                <p class="mb-1" th:if="${employee.phone}">
+                                    <i class="fas fa-phone me-2 text-muted"></i>
+                                    <span th:text="${employee.phone}">+1-555-0123</span>
+                                </p>
+                                <p class="mb-1">
+                                    <i class="fas fa-building me-2 text-muted"></i>
+                                    <span th:text="${employee.department}">Engineering</span>
+                                </p>
+                                <p class="mb-1">
+                                    <i class="fas fa-calendar me-2 text-muted"></i>
+                                    <span th:text="${#temporals.format(employee.hireDate, 'MMM dd, yyyy')}">Jan 15, 2023</span>
+                                </p>
+                                <p class="mb-0">
+                                    <i class="fas fa-dollar-sign me-2 text-muted"></i>
+                                    <span th:text="${#numbers.formatDecimal(employee.salary, 0, 0)}">$75,000</span>
+                                </p>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end">
+                                <a th:href="@{/employees/edit/{id}(id=${employee.id})}" 
+                                   class="btn btn-sm btn-outline-primary btn-action">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form th:action="@{/employees/delete/{id}(id=${employee.id})}" 
+                                      method="post" class="d-inline"
+                                      th:onsubmit="return confirmDelete('[[${employee.fullName}]]')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-action">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${employees == null or employees.empty}" class="text-center py-5">
+            <i class="fas fa-users fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No employees found</h4>
+            <p class="text-muted">Start by adding your first employee to the system.</p>
+            <a href="/employees/add" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Add First Employee
+            </a>
+        </div>
+
+        <!-- Department Filter Info -->
+        <div th:if="${department}" class="mt-3">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Showing employees from <strong th:text="${department}">Department</strong> department
+                <a href="/employees" class="btn btn-sm btn-outline-primary ms-2">Show All</a>
+            </div>
+        </div>
+
+        <!-- Search Results Info -->
+        <div th:if="${searchTerm}" class="mt-3">
+            <div class="alert alert-info">
+                <i class="fas fa-search me-2"></i>
+                Search results for "<strong th:text="${searchTerm}">search term</strong>"
+                <a href="/employees" class="btn btn-sm btn-outline-primary ms-2">Clear Search</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
